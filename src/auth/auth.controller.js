@@ -87,9 +87,9 @@ export const resetPassword = async (req, res) => {
     const user = await userModel.findOne({ email })
     if (!user) throw new AppError("Usuario no encontrado", HttpStatus.NOT_FOUND)
     // TODO: ESTOY EN ESTO REDO, EL PROBLEMA AHORA MISMO ESTÁ EN LOS TOKENS. A REVISAR
-    // if (user.tempToken) throw new AppError("Ya tenes un mail de restablecimiento pendiente", HttpStatus.BAD_REQUEST)
+    if (user.tempToken) throw new AppError("Ya tenés un mail de restablecimiento pendiente", HttpStatus.BAD_REQUEST)
 
-    const token = jwtSign(user.email, "15m")
+    const token = jwtSign(user.email, "5m")
     user.tempToken = token
     user.tempTokenExpire = new Date(Date.now() + 5 * 60 * 1000) //INFO: m, s, ms (mide ticks en ms)
     await user.save()
