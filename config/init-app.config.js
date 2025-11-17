@@ -19,15 +19,15 @@ export async function initApp(routes) {
     app.use(urlencoded({ extended: true, limit: '50mb' }));
     securityMiddleware(app) // Middleware de seguridad - primero siempre
     app.use(cacheMiddleware) // Middleware de cache 
-
     app.use(jwtMiddleware) // Middleware de JWT, capa de autenticación
+
 
     /**
      * Helper para envolver controladores async y centralizar try/catch:
      * Express will only invoke an error-handling middleware (signature (err, req, res, next)) when an error is explicitly passed to:
      * `next(err)` from a route or middleware.
      * Placing it last in the stack is necessary but not sufficient — it won’t receive anything unless something upstream calls next(err).
-     */
+    */
     const asyncHandler = (fn) => (req, res, next) => {
         Promise.resolve(fn(req, res, next)).catch(next)
     }
@@ -39,6 +39,7 @@ export async function initApp(routes) {
     })
 
     app.use(loggerMiddleware) // Middleware de manejo de errores - ultimo siempre
-    app.listen(8080, () => console.log(`✅ Server ON @8080`))
+    app.listen(8080, () =>
+        console.log(`✅ Server ON @8080`))
 }
 

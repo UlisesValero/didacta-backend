@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs"
 export const userSchema = new mongoose.Schema(
     {
         name: { type: String, required: true },
-        email: { type: String, required: true, unique: true },
+        email: { type: String, required: true},
         password: { type: String },
         googleId: { type: String },
         foto: { type: String },
@@ -19,7 +19,22 @@ export const userSchema = new mongoose.Schema(
     { timestamps: true }
 )
 
-userSchema.index({ pendingFrom: 1 }, { expireAfterSeconds: 900 })
+userSchema.index(
+    { pendingFrom: 1 },
+    {
+        expireAfterSeconds: 900,
+    }
+)
+
+// INFO: Se crea un indice para que no se puedan repetir mails con distintas case por ej:
+//  registrado con google "Ulisesvalero@hotmail.com.ar // registrado manualmente "ulisesvalero@hotmail.com.ar" => Se registra con éxito
+// userSchema.index(
+//     { email: 1 },
+//     {
+//         unique: true,
+//         collation: { locale: "es", strength: 3 }
+//     }
+// )
 
 userSchema.pre("save", async function (next) {
     if (this.tempToken && !this.tempTokenExpire) this.tempTokenExpire = new Date(Date.now() + 15 * 60 * 1000)
@@ -38,4 +53,5 @@ userSchema.methods.comparePassword = async function (input) {
     return await bcrypt.compare(input, this.password)
 }
 
-export const userModel = mongoose.model("user", userSchema, "user")
+
+export const userModel = mongoose.model("user", userSchema, "user");

@@ -5,8 +5,10 @@ import { sendEmail } from "../../utils/resend.utils.js";
 import { AppError, HttpStatus, jwtSign, jwtVerify } from '../../utils/miscellaneous.utils.js'
 
 export const google = async (req, res) => {
+    console.log(req.body)
     const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
     const { id_token } = req.body
+    console.log(id_token)
 
     if (!id_token) throw new AppError('GOOGLE_CLIENT_ID no encontrado en entorno.', HttpStatus.NOT_IMPLEMENTED)
 
@@ -178,10 +180,9 @@ export const newPassword = async (req, res) => {
     res.json({ message: "✅ Contraseña actualizada correctamente." })
 }
 
-// TODO: INSERTAR HTML AL CUERPO DEL CORREO ELECTRÓNICO
 export const verificationEmail = async (req, res) => {
     const { name, email, password } = req.body;
-
+    console.log('test')
     if (!email || !name || !password)
         throw new AppError("Faltan campos obligatorios", HttpStatus.BAD_REQUEST);
 
@@ -216,7 +217,7 @@ export const register = async (req, res) => {
     if (!email || !code)
         throw new AppError("Datos incompletos", HttpStatus.BAD_REQUEST);
 
-    const usuario = await userModel.findOne({ email: email, tempToken: code, pending: true });
+    const usuario = await userModel.findOne({ email: email, pending: true });
     if (!usuario)
         throw new AppError("No hay código pendiente para este correo", HttpStatus.BAD_REQUEST);
 
